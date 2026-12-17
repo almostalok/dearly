@@ -4,6 +4,14 @@
 
 [View the mobile layout](preview-mobile.png)
 
+## Story collection
+
+Choose from 12 designs for birthdays, anniversaries, apologies and love notes. New projects have six editable pages, including three tappable keepsakes, a sealed note and a photo album. The original illustrated birthday adventures are Moonlit Academy, The Birthday Buzz and Orbit Cat. Strawberry Sundays, Our Side A and Across the Miles are designed for couples.
+
+[Browse the new collection](preview-collection.png) · [See the editor](preview-editor.png)
+
+Preview starts at the current page. Choose **Sections → Add a story page** to insert a keepsake collection, secret note or finale into an older draft without replacing it. To change a keepsake message, select its artwork and edit the memory under **On tap**. To seal any page, open **Style** and select **Seal as a secret note**. The envelope is a visual surprise only. Use passcode protection for private content.
+
 A mobile-first occasion website editor. The gallery, editor, phone and desktop previews and local projects work without provider credentials. Drafts live in IndexedDB in the current browser, profile and origin. Save a cloud copy before switching devices or clearing site data. Cloud saves are manual. Signing out leaves local drafts on the device.
 
 ## Local development
