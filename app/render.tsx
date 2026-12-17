@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import React, { useEffect, useRef, useState, memo } from "react";
+import { motion, useReducedMotion, useInView } from "motion/react";
 import { Doc, Section, Item, geometry } from "./model";
 
 const unit = (n: number) => n / 3.9 + "cqw";
-export function Face({
+export const Face = memo(function Face({
   i,
   live = false,
   burn = true,
@@ -38,7 +38,14 @@ export function Face({
     return () => root.removeEventListener("scroll", scroll);
   }, [live, reduced, i.anim]);
   const a = live && !reduced ? i.anim : "None";
-  const loop = ["Float", "Bounce", "Sway"].includes(a);
+  const loop = [
+    "Float",
+    "Bounce",
+    "Sway",
+    "Glide",
+    "Pendulum",
+    "Pulse",
+  ].includes(a);
   const sign = i.direction === "Reverse" ? -1 : 1;
   const from: any = (
     {
@@ -49,14 +56,21 @@ export function Face({
       Flip: { rotateY: 90 * sign },
       Envelope: { rotateX: -95 * sign },
       Stagger: { opacity: 0, y: 50 },
+      Unfold: { opacity: 0, rotateX: 82, y: 24 },
       Typewriter: { clipPath: "inset(0 100% 0 0)" },
       Handwrite: { clipPath: "inset(0 100% 0 0)" },
     } as Record<string, any>
   )[a];
   const to: any = loop
-    ? a === "Sway"
-      ? { rotate: [-5 * sign, 5 * sign, -5 * sign] }
-      : { y: [0, sign * (a === "Bounce" ? -5 : -10), 0] }
+    ? a === "Glide"
+      ? { x: [-7, 8, -7], y: [7, -10, 7], rotate: [-3, 3, -3] }
+      : a === "Pendulum"
+        ? { rotate: [-7, 7, -7] }
+        : a === "Pulse"
+          ? { scale: [1, 1.06, 1] }
+          : a === "Sway"
+            ? { rotate: [-5 * sign, 5 * sign, -5 * sign] }
+            : { y: [0, sign * (a === "Bounce" ? -5 : -10), 0] }
     : from
       ? Object.fromEntries(
           Object.keys(from).map((k) => [
@@ -87,6 +101,7 @@ export function Face({
             : ((i.ease || "easeInOut") as any),
       }}
       style={{
+        transformOrigin: a === "Pendulum" ? "80% 0%" : undefined,
         fontFamily: i.font,
         fontSize: unit(i.size),
         letterSpacing: unit(i.space || 0),
@@ -126,7 +141,7 @@ export function Face({
       {face}
     </motion.div>
   );
-}
+});
 export function position(i: Item, desktop: boolean): React.CSSProperties {
   const { x, y, w, h, r } = geometry(i, desktop);
   return {
@@ -149,7 +164,92 @@ export function Paper({
 }) {
   return (
     <div className={"paper theme" + t} style={{ backgroundColor: section.bg }}>
+      <svg
+        aria-hidden="true"
+        className="inkCorners"
+        viewBox="0 0 390 620"
+        stroke={section.items.find((a) => !a.src)?.color || "#a35143"}
+        strokeWidth="1.6"
+        fill="none"
+        strokeLinecap="round"
+      >
+        <path
+          pathLength="1"
+          d="M12 70Q15 50 13 17Q42 15 68 17M378 550Q375 573 377 604Q346 606 322 603M350 16q8 2 9 12q1-9 11-11q-9-1-10-11q-2 9-10 10M32 597q-14-14-16-5q-1 7 16 15q17-10 13-17q-5-4-13 7"
+        />
+      </svg>
       {children}
+    </div>
+  );
+}
+function StoryPage({
+  section: s,
+  doc,
+  wide,
+  still,
+  burn,
+  reveals,
+  trigger,
+  turn,
+}: {
+  section: Section;
+  doc: Doc;
+  wide: boolean;
+  still: boolean;
+  burn: boolean;
+  reveals: string[];
+  trigger: (a: Item) => void;
+  turn: string;
+}) {
+  const scene = useRef<HTMLDivElement>(null);
+  const visible = useInView(scene, { margin: "100px 0px 100px 0px" });
+  const [opened, open] = useState(false);
+  const sealed = s.secret && !opened;
+  return (
+    <div
+      ref={scene}
+      className={
+        "scene " + (turn === "Turn page" ? "turn" : turn ? "open" : "")
+      }
+      style={{ background: s.bg }}
+    >
+      <Paper section={s} t={doc.template}>
+        {sealed ? (
+          <button className="sealed" onClick={() => open(true)}>
+            <span>Just for you</span>
+            <span className="mailArt">
+              <i>♡</i>
+            </span>
+            <span>Tap to open a secret note</span>
+          </button>
+        ) : (
+          s.items.map((i, j) =>
+            i.hidden && !reveals.includes(i.id) ? null : (
+              <div key={i.id} style={position(i, wide)}>
+                {!still && i.action && i.action !== "None" ? (
+                  <button
+                    className="hot"
+                    aria-label={
+                      i.text ||
+                      (i.action === "Memory" ? "Keepsake " + j / 2 : i.action)
+                    }
+                    onClick={() => trigger(i)}
+                  >
+                    <Face i={i} live={visible} burn={burn} />
+                  </button>
+                ) : (
+                  <Face i={i} live={!still && visible} burn={burn} />
+                )}
+              </div>
+            ),
+          )
+        )}
+        {s.secret && opened && (
+          <button className="reseal" onClick={() => open(false)}>
+            Seal again
+          </button>
+        )}
+      </Paper>
     </div>
   );
 }
@@ -157,18 +257,26 @@ export function Story({
   doc,
   wide = false,
   still = false,
+  startPage = 0,
 }: {
   doc: Doc;
   wide?: boolean;
   still?: boolean;
+  startPage?: number;
 }) {
   const root = useRef<HTMLDivElement>(null),
     music = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    const container = root.current;
+    const scene = container?.children[startPage] as HTMLElement | undefined;
+    if (container && scene && startPage) container.scrollTop = scene.offsetTop;
+  }, [startPage]);
   const [reveals, set] = useState<string[]>([]),
     [burn, light] = useState(true),
     [popup, say] = useState(""),
     [burst, fire] = useState(""),
     [playing, play] = useState(false),
+    [turnIndex, setTurnIndex] = useState(-1),
     [turn, flip] = useState("");
   function audio() {
     const a = music.current;
@@ -190,6 +298,7 @@ export function Story({
     if (a === "Next section") go(n + 1);
     if (a === "Scroll to") go(doc.sections.findIndex((s) => s.id === i.target));
     if (a === "Open letter" || a === "Turn page") {
+      setTurnIndex(n);
       flip(a);
       setTimeout(() => {
         go(n + 1);
@@ -214,37 +323,17 @@ export function Story({
     <div className="storyFrame" style={{ background: doc.sections[0].bg }}>
       <div ref={root} className={"story " + (wide ? "wide" : "")}>
         {doc.sections.slice(0, still ? 1 : undefined).map((s, n) => (
-          <div
+          <StoryPage
             key={s.id}
-            className={
-              "scene " + (turn === "Turn page" ? "turn" : turn ? "open" : "")
-            }
-            style={{ background: s.bg }}
-          >
-            <Paper section={s} t={doc.template}>
-              {s.items.map((i) =>
-                i.hidden && !reveals.includes(i.id) ? null : (
-                  <div key={i.id} style={position(i, wide)}>
-                    {i.action && i.action !== "None" ? (
-                      <button
-                        className="hot"
-                        aria-label={
-                          i.action === "Memory"
-                            ? "Memory " + (s.items.indexOf(i) - 1)
-                            : i.text || i.action
-                        }
-                        onClick={() => trigger(i, n)}
-                      >
-                        <Face i={i} live={!still} burn={burn} />
-                      </button>
-                    ) : (
-                      <Face i={i} live={!still} burn={burn} />
-                    )}
-                  </div>
-                ),
-              )}
-            </Paper>
-          </div>
+            section={s}
+            doc={doc}
+            wide={wide}
+            still={still}
+            burn={burn}
+            reveals={reveals}
+            trigger={(i) => trigger(i, n)}
+            turn={turnIndex === n ? turn : ""}
+          />
         ))}
       </div>
       {doc.music && !still && (

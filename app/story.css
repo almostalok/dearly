@@ -47,6 +47,7 @@ button {
   scroll-snap-type: y proximity;
 }
 .scene {
+  container-type: inline-size;
   width: 100%;
   scroll-snap-align: start;
   display: grid;
@@ -247,6 +248,198 @@ button {
 @keyframes letter {
   to {
     transform: rotateX(100deg) translateY(-35%);
+  }
+}
+.inkCorners {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.scene + .scene .paper {
+  border-top: 1px dashed #a1755850;
+}
+.scene .inkCorners path {
+  stroke-dasharray: 1;
+  animation: sketchIn 1.4s ease-out;
+}
+@keyframes sketchIn {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.theme6,
+.theme8 {
+  background-image:
+    radial-gradient(#ffe5a888 0.24cqw, transparent 0.39cqw),
+    radial-gradient(#fff7 0.12cqw, transparent 0.28cqw),
+    radial-gradient(ellipse at 50% 48%, #f9ac5038, transparent 70%);
+  background-size:
+    12cqw 16cqw,
+    7cqw 9cqw,
+    cover;
+}
+.theme6 {
+  box-shadow:
+    inset 0 0 0 2cqw #0001,
+    inset 0 0 0 2.25cqw #ffd48966;
+}
+.theme7 {
+  background-image:
+    radial-gradient(#cc5c3338 16%, transparent 20%),
+    repeating-conic-gradient(
+      from 5deg at 50% 50%,
+      transparent 0deg 11deg,
+      #fff3 11deg 18deg
+    );
+  background-size:
+    2cqw 2cqw,
+    cover;
+}
+.theme9 {
+  background-image:
+    linear-gradient(90deg, #ed797621 50%, transparent 50%),
+    linear-gradient(#ed797621 50%, transparent 50%);
+  background-size: 7cqw 7cqw;
+}
+.theme10 {
+  background-image:
+    repeating-radial-gradient(
+      circle at center,
+      #a9433515 0 1px,
+      transparent 1px 2cqw
+    ),
+    linear-gradient(30deg, #fff4, transparent);
+}
+.theme11 {
+  background-image: repeating-linear-gradient(
+    transparent 0 7cqw,
+    #5a8b9929 7cqw 7.28cqw
+  );
+}
+.theme11:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-block: 1.65cqw solid;
+  border-image: repeating-linear-gradient(
+      120deg,
+      #a43a44 0 11px,
+      #fff7ed 11px 22px,
+      #295d80 22px 33px,
+      #fff7ed 33px 44px
+    )
+    8;
+}
+.sealed {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9cqw;
+  background: #fff8e9;
+  color: #8e283f;
+  rotate: -2deg;
+  box-shadow: 0 2cqw 6cqw #51241229;
+  font: 7cqw Hand;
+  outline: 1px dashed #b86163aa;
+  outline-offset: -2cqw;
+}
+.sealed:before,
+.memory:before {
+  content: "";
+  position: absolute;
+  width: 34%;
+  height: 6%;
+  top: -2%;
+  left: 33%;
+  rotate: 5deg;
+  background: repeating-linear-gradient(
+    90deg,
+    #e5bf8ba6 0 2px,
+    #ecd1a7c9 2px 4px
+  );
+}
+.sealed span:first-child {
+  font: 12cqw Instrument;
+}
+.mailArt {
+  display: grid;
+  place-items: center;
+  width: 61cqw;
+  height: 39cqw;
+  background:
+    linear-gradient(32deg, #ffc7c5 49%, transparent 50%),
+    linear-gradient(-32deg, #fcbaba 49%, #ea9d9a 50%);
+  position: relative;
+  box-shadow: 0 2cqw 4cqw #70233826;
+  animation: noteBob 3s ease-in-out infinite alternate;
+}
+.mailArt:before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: #ffdad2;
+  clip-path: polygon(0 0, 100% 0, 50% 59%);
+}
+.mailArt i {
+  position: relative;
+  font: 9cqw Hand;
+  border-radius: 50%;
+  background: #b72940;
+  color: white;
+  width: 12cqw;
+  box-shadow: 0 1cqw 1cqw #860b1b40;
+}
+.reseal {
+  position: absolute;
+  top: 2cqw;
+  left: 50%;
+  translate: -50%;
+  font: 3.6cqw Sans;
+  background: #fff9ec;
+  color: #823246;
+  padding: 1.8cqw 3cqw;
+  border-radius: 6cqw;
+}
+.story .hot:hover {
+  scale: 1.04;
+}
+.story .hot {
+  transition: scale 0.2s;
+  touch-action: manipulation;
+}
+.memory {
+  rotate: -2deg;
+  font-size: clamp(20px, 4vh, 32px);
+  padding: 22px;
+  animation: letterIn 0.48s ease-out;
+  overflow-wrap: anywhere;
+}
+.memory small {
+  margin-bottom: 2px;
+}
+@keyframes noteBob {
+  to {
+    translate: 0 -2cqw;
+    rotate: 4deg;
+  }
+}
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    rotate: 6deg;
+    scale: 0.8;
   }
 }
 @media (prefers-reduced-motion: reduce) {

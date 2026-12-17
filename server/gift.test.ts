@@ -15,9 +15,14 @@ function setup() {
   vi.stubEnv("DEARLY_KEY", "ab".repeat(32));
   vi.stubEnv("APP_ORIGIN", "https://example.org");
 }
-it("generates six independent, self-contained websites", async () => {
-  for (let n = 0; n < 6; n++) {
+it("generates twelve independent, self-contained websites", async () => {
+  for (let n = 0; n < 12; n++) {
     const doc = createDoc(n);
+    expect(doc.sections).toHaveLength(6);
+    expect(doc.sections[3].secret).toBe(true);
+    expect(
+      doc.sections[2].items.filter((a) => a.action === "Memory" && a.target),
+    ).toHaveLength(3);
     doc.sections[0].items[0].text = "</script><script>alert(1)</script>";
     const { files } = await generate(doc, "", vi.fn(), "");
     const html = files["public/index.html"].toString();

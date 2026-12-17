@@ -66,7 +66,7 @@ export async function generate(
     if (cached) return cached;
     let data: Buffer,
       ext = "webp";
-    if (/^\/a([0-9]|1[012])\.webp$/.test(src))
+    if (/^\/a([0-9]|1[0-8])\.webp$/.test(src))
       data = readFileSync("public" + src);
     else {
       const file = await download(src);
