@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./story.css";
 @import "./editor.css";
+@import "./landing.css";
 :root {
   --red: #c52b3c;
   --ink: #30211f;
@@ -202,12 +203,12 @@ h1 svg {
 .s0 {
   left: 7.9%;
   top: 17%;
-  transform: rotate(-12deg);
+  rotate: -12deg;
 }
 .s1 {
   right: 8%;
   top: 26%;
-  transform: rotate(11deg);
+  rotate: 11deg;
   animation-delay: -3s;
 }
 .print:before {

@@ -1,4 +1,32 @@
 import { test, expect } from "@playwright/test";
+test("landing navigation reveals the walkthrough and its handwritten name", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator('nav a[href="#how"]').click();
+  await expect(page.locator("#how")).toHaveClass(/arrived/);
+  const name = page.locator("#how .face").filter({ hasText: "Sofia!" });
+  await expect(name).toBeInViewport();
+  await expect(name).toHaveCSS("clip-path", "inset(0px 0% 0px 0px)");
+  await page.locator("#how a").click();
+  await expect(page.locator(".gallery h2")).toBeInViewport();
+});
+test("reduced motion keeps photos still and navigation immediate", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".cover")).toHaveCount(6);
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  await page.mouse.move(100, 140);
+  await expect(page.locator(".s0")).toHaveCSS("transform", "none");
+  await expect(page.locator(".hero .swirl path")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await page.locator(".hero a").click();
+  await expect(page.locator(".gallery h2")).toBeInViewport();
+});
 test("gallery, filters and interactive previews", async ({ page: p }) => {
   await p.goto("/");
   await expect(p.locator(".cover")).toHaveCount(6);

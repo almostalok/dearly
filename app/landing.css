@@ -1,0 +1,578 @@
+/* The textile stops at the edge of each sheet, leaving the gallery on ivory. */
+.landing .picnic,
+.landing #how {
+  --check: clamp(18px, 2vw, 32px);
+  --stripe: #ee7d8d28;
+  --gingham:
+    linear-gradient(90deg, var(--stripe) 50%, transparent 50%) 0 0 /
+      var(--check) var(--check),
+    linear-gradient(0deg, var(--stripe) 50%, transparent 50%) 0 0 / var(--check)
+      var(--check);
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse 52% 91% at 50% 43%,
+      #fffbf2 14%,
+      #fffaf1f5 38%,
+      #fff9f0ab 65%,
+      transparent 100%
+    ),
+    var(--gingham), #ffede5;
+}
+.picnic::after,
+.landing #how::before,
+.landing #how::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 42px;
+  pointer-events: none;
+  background: url(/deckle.svg) repeat-x bottom;
+  filter: drop-shadow(0 -3px 2px #7943320d);
+}
+.landing #how::before {
+  top: -1px;
+  bottom: auto;
+  transform: rotate(180deg);
+}
+.landing .gallery {
+  border-top: none;
+  padding-top: 20px;
+}
+.landing .gallery h2 {
+  position: relative;
+}
+.landing .gallery h2:after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  top: 0;
+  width: 29px;
+  height: 29px;
+  background: url(/a11.webp) center / contain no-repeat;
+  rotate: 12deg;
+}
+.landing .hero h1 > span,
+.landing .hero h1 i {
+  display: inline-block;
+}
+.landing .hero h1 svg {
+  bottom: -18%;
+}
+.hero .swirl {
+  position: absolute;
+  width: clamp(78px, 8vw, 128px);
+  left: calc(100% + 12px);
+  top: 0;
+  color: var(--red);
+  pointer-events: none;
+}
+.landing .hero > .primary {
+  position: relative;
+}
+.landing .hero .flower {
+  left: 3%;
+  bottom: 8%;
+}
+.sparkles {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  color: #e6a036;
+}
+.sparkles svg {
+  position: absolute;
+  fill: currentColor;
+  width: clamp(12px, 1.75vw, 26px);
+}
+.sparkles svg:nth-child(1) {
+  left: 25%;
+  top: 11%;
+  rotate: 13deg;
+}
+.sparkles svg:nth-child(2) {
+  left: 26.7%;
+  top: 9%;
+  width: 12px;
+  animation-delay: -1.2s;
+}
+.sparkles svg:nth-child(3) {
+  right: 27.2%;
+  top: 44%;
+  width: 16px;
+  animation-delay: -0.5s;
+}
+.sparkles svg:nth-child(4) {
+  left: 24%;
+  bottom: 15%;
+  animation-delay: -2s;
+}
+.sparkles svg:nth-child(5) {
+  right: 23%;
+  bottom: 8%;
+  rotate: -9deg;
+  animation-delay: -1.7s;
+}
+.sparkles svg:nth-child(6) {
+  right: 4%;
+  top: 14%;
+  width: 14px;
+  animation-delay: -0.6s;
+}
+.landing .snap .print {
+  position: relative;
+}
+.landing .cover {
+  transition:
+    transform 0.4s,
+    box-shadow 0.4s;
+}
+.landing .round:hover {
+  background: var(--red);
+  color: white;
+  transform: rotate(12deg);
+}
+.landing .filters button:active,
+.landing .primary:active {
+  transform: scale(0.95);
+}
+.landing .primary .lucide {
+  transition: translate 0.3s;
+}
+.landing .primary:hover .lucide {
+  translate: 4px;
+}
+.landing nav a {
+  position: relative;
+}
+.landing nav a::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0) rotate(-2deg);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.landing nav a:hover::after {
+  transform: scaleX(1) rotate(-2deg);
+}
+.landing #how {
+  background: var(--gingham), #ffede5;
+  gap: clamp(60px, 10vw, 176px);
+  padding-block: 105px;
+}
+.demo {
+  position: relative;
+}
+.landing .demo .phone {
+  margin: 0;
+}
+.demo img {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(1px 4px 4px #47211e26);
+}
+.demo-heart {
+  width: 35%;
+  top: 6%;
+  left: -26%;
+  rotate: -22deg;
+}
+.demo-bloom {
+  width: 40%;
+  right: -26%;
+  bottom: 9%;
+}
+.steps {
+  position: relative;
+  padding: 50px clamp(32px, 4vw, 72px);
+  background:
+    repeating-linear-gradient(transparent 0 30px, #91aca529 30px 31px), #fffdf4;
+  box-shadow:
+    1px 4px 6px #88341912,
+    2px 15px 35px #8834191c;
+  rotate: 2.5deg;
+}
+.steps:before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: calc(50% - 64px);
+  height: 34px;
+  width: 128px;
+  background: repeating-linear-gradient(
+    80deg,
+    #e6c99a88 0 2px,
+    #eed4a8aa 2px 4px
+  );
+  rotate: -6deg;
+}
+.steps h3 {
+  display: flex;
+  align-items: baseline;
+  line-height: 1.12;
+}
+.steps i {
+  flex-shrink: 0;
+}
+.landing #how .steps h2 {
+  color: var(--red);
+}
+.landing footer .logo:hover svg {
+  scale: 1.2;
+}
+@media (hover: hover) {
+  .landing .cover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 34px #71251b20;
+  }
+  .landing .snap:hover .trinket {
+    scale: 1.12;
+  }
+}
+@media (max-width: 1000px) {
+  .landing #how {
+    gap: 65px;
+    padding-inline: 5vw;
+  }
+  .landing #how .demo .phone {
+    width: 242px;
+    height: 425px;
+  }
+  .landing .steps {
+    padding: 36px 25px;
+  }
+  .landing .steps h3 {
+    font-size: 27px;
+  }
+  .landing .gallery h2:after {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .landing .picnic {
+    background:
+      radial-gradient(
+        ellipse 69% 79% at center,
+        #fffaf1 15%,
+        #fffaf1ec 48%,
+        transparent 100%
+      ),
+      var(--gingham), #ffede5;
+  }
+  .landing .hero {
+    padding-bottom: 76px;
+  }
+  .hero .swirl {
+    width: 70px;
+    top: 10%;
+  }
+  .landing .hero .flower {
+    bottom: 10%;
+  }
+  .sparkles svg:nth-child(3) {
+    right: 10%;
+    top: 25%;
+  }
+  .sparkles svg:nth-child(4) {
+    left: 19%;
+    bottom: 23%;
+  }
+  .sparkles svg:nth-child(5) {
+    bottom: 12%;
+  }
+  .landing #how {
+    padding-block: 86px;
+  }
+  .landing #how .steps {
+    width: min(94%, 460px);
+  }
+  .landing nav a {
+    width: fit-content;
+  }
+}
+@media (min-width: 541px) and (max-width: 760px) {
+  .landing .hero h1 {
+    font-size: 10vw;
+  }
+  .landing .hero .snap {
+    top: 20%;
+    width: 15%;
+  }
+  .landing .hero .s0 {
+    left: 3.5%;
+  }
+  .landing .hero .s1 {
+    right: 3.5%;
+  }
+  .landing .hero .bow {
+    width: 9%;
+    right: 14%;
+    top: 0;
+  }
+  .landing .sparkles svg:nth-child(1) {
+    left: 20%;
+    top: 4%;
+  }
+  .landing .sparkles svg:nth-child(2) {
+    left: 22%;
+    top: 2%;
+  }
+  .landing .sparkles svg:nth-child(4) {
+    bottom: 29%;
+    left: 12%;
+  }
+  .landing .hero p {
+    max-width: 58%;
+  }
+  .landing .hero .swirl {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .hero .swirl {
+    display: none;
+  }
+  .landing .hero .flower {
+    bottom: 7%;
+  }
+  .landing .hero .doodle {
+    bottom: 13%;
+  }
+  .landing .gallery h2:after {
+    display: block;
+    width: 24px;
+    right: -29px;
+  }
+  .sparkles svg:nth-child(1) {
+    left: 7%;
+    top: 8%;
+  }
+  .sparkles svg:nth-child(2) {
+    left: 10%;
+    top: 6%;
+    width: 7px;
+  }
+  .sparkles svg:nth-child(3) {
+    right: 16%;
+    top: 48%;
+  }
+  .sparkles svg:nth-child(4) {
+    left: 12%;
+    bottom: 46%;
+  }
+  .sparkles svg:nth-child(5) {
+    display: none;
+  }
+  .landing #how .demo .phone {
+    width: 62vw;
+    height: 108vw;
+  }
+  .landing .steps h3 {
+    font-size: 25px;
+  }
+  .landing .steps {
+    padding-inline: 18px;
+  }
+  .landing .steps .primary {
+    padding-inline: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+  .landing header {
+    animation: lower-in 0.55s both;
+  }
+  .landing .snap .print {
+    animation: pin 0.85s cubic-bezier(0.22, 1.35, 0.35, 1) backwards;
+  }
+  .landing .s1 .print {
+    animation-delay: 0.14s;
+  }
+  .landing .s0 {
+    animation-name: floaty, sway;
+    animation-duration: 4.5s, 6s;
+  }
+  .landing .s1 {
+    animation-name: floaty, sway-back;
+    animation-duration: 4s, 5s;
+  }
+  .landing .hero .trinket,
+  .landing .demo img {
+    transition: scale 0.35s;
+    animation: pop-in 0.65s cubic-bezier(0.2, 1.6, 0.4, 1) 0.48s backwards;
+  }
+  .landing .s1 .trinket {
+    animation-delay: 0.64s;
+  }
+  .landing .bow,
+  .landing .flower {
+    animation:
+      floaty 3s ease-in-out infinite alternate,
+      flutter 4.5s ease-in-out infinite alternate;
+  }
+  .landing .flower {
+    animation-delay: -2s;
+  }
+  .sparkles svg {
+    animation: gleam 2.8s ease-in-out infinite;
+  }
+  .hero h1 > span,
+  .hero h1 i,
+  .hero p,
+  .hero > .primary,
+  .landing .extras {
+    animation: rise-in 0.72s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  }
+  .hero h1 i {
+    animation-delay: 0.12s;
+  }
+  .hero p {
+    animation-delay: 0.26s;
+  }
+  .hero > .primary {
+    animation-delay: 0.34s;
+  }
+  .hero h1 path,
+  .hero .doodle path,
+  .hero .swirl path {
+    stroke-dasharray: 1;
+    animation: ink 0.8s ease-in-out 0.48s backwards;
+  }
+  .hero .swirl path {
+    animation-delay: 0.78s;
+  }
+  .hero .doodle path {
+    animation-delay: 1s;
+  }
+  .landing article.arrived .cover,
+  .landing article.arrived .bar {
+    animation: rise-in 0.66s cubic-bezier(0.2, 0.75, 0.2, 1) var(--stagger)
+      backwards;
+  }
+  .landing .filters .chosen svg {
+    animation: pop-in 0.45s cubic-bezier(0.2, 1.65, 0.4, 1);
+  }
+  .landing .overlay {
+    animation: veil 0.24s ease-out;
+  }
+  .landing .overlay .phone,
+  .landing .overlay .full {
+    animation: zoom-gift 0.48s cubic-bezier(0.17, 0.8, 0.25, 1);
+  }
+  .landing .previewbar {
+    animation: lower-in 0.45s;
+  }
+  .landing #how.arrived .demo {
+    animation: place-phone 0.92s cubic-bezier(0.15, 0.8, 0.22, 1);
+  }
+  .landing #how.arrived .demo img {
+    animation-name: place-sticker;
+  }
+  .landing #how.arrived .steps {
+    animation: pin 0.8s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  .landing #how.arrived h3,
+  .landing #how.arrived .primary {
+    animation: rise-in 0.6s backwards;
+  }
+  .landing #how.arrived .primary {
+    animation-delay: 0.5s;
+  }
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes lower-in {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+@keyframes pin {
+  from {
+    opacity: 0;
+    translate: 0 -32px;
+    rotate: -7deg;
+    scale: 1.08;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -20deg;
+  }
+}
+@keyframes place-sticker {
+  from {
+    opacity: 0;
+    scale: 0.1;
+  }
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes zoom-gift {
+  from {
+    scale: 0.91;
+    translate: 0 24px;
+  }
+}
+@keyframes place-phone {
+  from {
+    opacity: 0;
+    rotate: -13deg;
+    translate: -60px 65px;
+  }
+}
+@keyframes sway {
+  to {
+    rotate: -9deg;
+  }
+}
+@keyframes sway-back {
+  to {
+    rotate: 8deg;
+  }
+}
+@keyframes flutter {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+@keyframes gleam {
+  0%,
+  100% {
+    scale: 0.6;
+    opacity: 0.35;
+  }
+  50% {
+    scale: 1.1;
+    opacity: 1;
+  }
+}

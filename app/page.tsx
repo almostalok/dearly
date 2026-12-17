@@ -2,6 +2,13 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import {
   ArrowRight,
   Heart,
   Smartphone,
@@ -35,11 +42,41 @@ function Logo() {
   );
 }
 function Hero({ preview }: { preview: (n: number) => void }) {
+  const reduced = useReducedMotion();
+  const { scrollY } = useScroll();
+  const drift = useTransform(scrollY, [0, 640], [0, 64]);
+  const x = useSpring(0, { stiffness: 96, damping: 18 });
+  const y = useSpring(0, { stiffness: 96, damping: 18 });
+  const left = useTransform(() => drift.get() * 0.82 + y.get());
+  const right = useTransform(() => drift.get() * 0.46 - y.get());
+  const reverse = useTransform(x, (v) => -v);
   return (
-    <section className="hero">
+    <section
+      className="hero"
+      onPointerMove={(e) => {
+        if (reduced || e.pointerType !== "mouse") return;
+        const bounds = e.currentTarget.getBoundingClientRect();
+        x.set(((e.clientX - bounds.left) / bounds.width - 0.5) * 19);
+        y.set(((e.clientY - bounds.top) / bounds.height - 0.5) * 15);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      <div className="sparkles" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <svg key={i} viewBox="0 0 32 40">
+            <path d="M16 0C17 14 21 18 32 20C20 22 18 25 16 40C14 25 12 22 0 20C12 18 14 14 16 0Z" />
+          </svg>
+        ))}
+      </div>
       {[0, 1].map((n) => (
-        <button
+        <motion.button
           key={n}
+          style={
+            reduced ? undefined : { x: n ? reverse : x, y: n ? right : left }
+          }
           className={"snap s" + n}
           aria-label={"Preview " + catalog[n][0]}
           onClick={() => preview(n)}
@@ -49,7 +86,7 @@ function Hero({ preview }: { preview: (n: number) => void }) {
             {n ? "you & me ♡" : "birthday girl!"}
           </span>
           <img className="trinket" alt="" src={art(n ? 5 : 6)} />
-        </button>
+        </motion.button>
       ))}
       <img className="bow" src={art(4)} alt="" />
       <img className="flower" src={art(10)} alt="" />
@@ -61,15 +98,19 @@ function Hero({ preview }: { preview: (n: number) => void }) {
         strokeWidth={3}
         strokeLinecap="round"
       >
-        <path d="M15 28Q3 5 19 7Q34 8 38 25Q51 2 62 11Q77 27 32 58Q5 36 11 19M71 41Q72 24 81 38Q100 24 79 55Z" />
+        <path
+          pathLength="1"
+          d="M15 28Q3 5 19 7Q34 8 38 25Q51 2 62 11Q77 27 32 58Q5 36 11 19M71 41Q72 24 81 38Q100 24 79 55Z"
+        />
       </svg>
       <h1>
-        Little websites for
+        <span>Little websites for</span>
         <br />
         <i>
           big feelings.
           <svg viewBox="0 0 380 18" preserveAspectRatio="none">
             <path
+              pathLength="1"
               d="M3 15 Q135 -4 373 9 Q203 4 82 16"
               fill="none"
               stroke="currentColor"
@@ -85,11 +126,27 @@ function Hero({ preview }: { preview: (n: number) => void }) {
       </p>
       <a href="#templates" className="primary">
         Create your website <ArrowRight size={19} />
+        <svg
+          className="swirl"
+          aria-hidden="true"
+          viewBox="0 0 136 56"
+          fill="none"
+          strokeWidth="2.4"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path
+            pathLength="1"
+            d="M132 2C111 42 64 54 64 31C64 11 105 24 74 44C54 57 20 43 5 24M22 25L4 23L8 40"
+          />
+        </svg>
       </a>
     </section>
   );
 }
 export default function Home() {
+  const reduced = useReducedMotion();
   const [route, go] = useState(""),
     [docs, list] = useState<Doc[]>([]),
     [samples, fill] = useState<Doc[]>([]),
@@ -152,7 +209,8 @@ export default function Home() {
       show(false);
       view(null);
       open("");
-      window.scrollTo(0, 0);
+      if (!["#templates", "#how"].includes(location.hash))
+        window.scrollTo(0, 0);
       refresh();
     }
     nav();
@@ -164,11 +222,14 @@ export default function Home() {
       const d = docs.find((d) => d.id === route.slice(6));
       if (d) load(d);
     }
-    if (route === "#templates" || route === "#how")
-      requestAnimationFrame(() =>
-        document.getElementById(route.slice(1))?.scrollIntoView(),
-      );
   }, [route, docs]);
+  useEffect(() => {
+    if (route !== "#templates" && route !== "#how") return;
+    const id = requestAnimationFrame(() =>
+      document.getElementById(route.slice(1))?.scrollIntoView(),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [route]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -193,7 +254,7 @@ export default function Home() {
     editing = route.startsWith("#edit/"),
     dashboard = projects ? docs : samples;
   return (
-    <main className="grain">
+    <main className={editing || projects ? "grain" : "grain landing"}>
       {editing ? (
         doc?.id === route.slice(6) ? (
           <Editor
@@ -211,30 +272,32 @@ export default function Home() {
         )
       ) : (
         <>
-          <header>
-            <Logo />
-            <nav className={menu ? "shown" : ""}>
-              <a href="#templates">Templates</a>
-              <a href="#how">How it works</a>
-              <a href="#projects">My projects</a>
-            </nav>
-            <div className="row">
-              <button className="login" onClick={() => open("Account")}>
-                {account.user ? "Account" : "Sign in"}
-              </button>
-              <a className="primary small" href="#templates">
-                Get started <ArrowUpRight size={17} />
-              </a>
-              <button
-                className="hamb"
-                onClick={() => show(!menu)}
-                aria-label="Menu"
-              >
-                <Menu />
-              </button>
-            </div>
-          </header>
-          {!projects && <Hero preview={(i) => view(samples[i])} />}
+          <div className={projects ? undefined : "picnic"}>
+            <header>
+              <Logo />
+              <nav className={menu ? "shown" : ""}>
+                <a href="#templates">Templates</a>
+                <a href="#how">How it works</a>
+                <a href="#projects">My projects</a>
+              </nav>
+              <div className="row">
+                <button className="login" onClick={() => open("Account")}>
+                  {account.user ? "Account" : "Sign in"}
+                </button>
+                <a className="primary small" href="#templates">
+                  Get started <ArrowUpRight size={17} />
+                </a>
+                <button
+                  className="hamb"
+                  onClick={() => show(!menu)}
+                  aria-label="Menu"
+                >
+                  <Menu />
+                </button>
+              </div>
+            </header>
+            {!projects && <Hero preview={(i) => view(samples[i])} />}
+          </div>
           <section className="gallery" id="templates">
             <div className="bar">
               <h2>{projects ? "My projects" : "Explore templates"}</h2>
@@ -313,8 +376,22 @@ export default function Home() {
                       (!style || style === catalog[d.template][2]) &&
                       (!interaction || interaction === catalog[d.template][3])),
                 )
-                .map((d) => (
-                  <article key={d.id}>
+                .map((d, index) => (
+                  <motion.article
+                    key={d.id}
+                    layout={projects || reduced ? false : "position"}
+                    initial={false}
+                    onViewportEnter={(e) => e?.target.classList.add("arrived")}
+                    viewport={{ once: true }}
+                    transition={{
+                      layout: { type: "spring", stiffness: 310, damping: 30 },
+                    }}
+                    style={
+                      {
+                        "--stagger": (index % 3) * 75 + "ms",
+                      } as React.CSSProperties
+                    }
+                  >
                     <div
                       tabIndex={0}
                       role="button"
@@ -416,7 +493,7 @@ export default function Home() {
                         </button>
                       </div>
                     )}
-                  </article>
+                  </motion.article>
                 ))}
             </div>
             {!projects &&
@@ -437,18 +514,26 @@ export default function Home() {
             )}
           </section>
           {!projects && (
-            <section id="how">
-              <div className="phone">
-                {samples[0] && <Story doc={samples[0]} />}
+            <motion.section
+              id="how"
+              viewport={{ once: true, amount: 0.12 }}
+              onViewportEnter={(e) => e?.target.classList.add("arrived")}
+            >
+              <div className="demo">
+                <div className="phone">
+                  {samples[0] && <Story doc={samples[0]} />}
+                </div>
+                <img className="demo-heart" alt="" src={art(6)} />
+                <img className="demo-bloom" alt="" src={art(5)} />
               </div>
-              <div>
+              <div className="steps">
                 <h2>How it works</h2>
                 {[
                   "Pick a design you love",
                   "Add photos, words & music",
                   "Publish and send the link",
                 ].map((x, i) => (
-                  <h3 key={x}>
+                  <h3 key={x} style={{ animationDelay: (i + 1) * 120 + "ms" }}>
                     <i>0{i + 1}</i>
                     {x}
                   </h3>
@@ -457,7 +542,7 @@ export default function Home() {
                   Create your website <ArrowRight size={18} />
                 </a>
               </div>
-            </section>
+            </motion.section>
           )}
           <footer>
             <Logo />
