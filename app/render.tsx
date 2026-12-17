@@ -17,7 +17,8 @@ export function Face({
   useEffect(() => {
     if (!live || reduced || i.anim !== "Parallax") return;
     const node = ref.current!,
-      root = node.closest(".story")!;
+      root = node.closest(".story, .space")!;
+    if (!root) return;
     function scroll() {
       node.style.translate =
         "0 " +
@@ -68,13 +69,13 @@ export function Face({
           ]),
         )
       : {};
-  return (
+  // Observe a stationary box. A fully clipped or edge-on layer can never
+  // reach the intersection threshold if it observes its own animated bounds.
+  const face = (
     <motion.div
       ref={ref}
       className="face"
-      initial={from || false}
-      whileInView={to}
-      viewport={{ once: true, amount: 0.1 }}
+      variants={{ before: from || {}, shown: to }}
       transition={{
         duration: i.duration || (loop ? 3 : 0.85),
         delay: i.delay ?? (a === "Stagger" ? 0.2 : 0),
@@ -112,6 +113,17 @@ export function Face({
       ) : (
         <span>{i.text}</span>
       )}
+    </motion.div>
+  );
+  if (!live || reduced || a === "None") return face;
+  return (
+    <motion.div
+      style={{ width: "100%", height: "100%" }}
+      initial="before"
+      whileInView="shown"
+      viewport={{ once: true, amount: 0.1 }}
+    >
+      {face}
     </motion.div>
   );
 }
