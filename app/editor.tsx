@@ -19,6 +19,18 @@ import {
   Unlock,
   X,
   Settings2,
+  Sticker,
+  Layers,
+  BookOpen,
+  ImageUp,
+  Music,
+  LayoutTemplate,
+  Mail,
+  Type,
+  Check,
+  Heart,
+  PenLine as PenIcon,
+  Pause,
 } from "lucide-react";
 import Moveable from "react-moveable";
 import Selecto from "react-selecto";
@@ -34,6 +46,7 @@ import {
   geometry,
   copyItems,
   catalog,
+  createDoc,
   fonts,
   actions,
   animations,
@@ -53,6 +66,15 @@ function options(
     </select>
   );
 }
+const tabIcons = [
+  Sticker,
+  Layers,
+  BookOpen,
+  ImageUp,
+  Music,
+  LayoutTemplate,
+  Settings2,
+];
 const tabs = [
   "Elements",
   "Layers",
@@ -62,6 +84,55 @@ const tabs = [
   "Templates",
   "Style",
 ];
+const artNames = [
+  "Birthday girl",
+  "Sunset",
+  "Friends",
+  "Wildflowers",
+  "Ribbon",
+  "Daisy",
+  "Heart",
+  "Cake",
+  "Envelope",
+  "Teddy",
+  "Cosmos",
+  "Stars",
+  "Cherries",
+  "Academy",
+  "Bumble",
+  "Orbit cat",
+  "Picnic",
+  "Record player",
+  "Air mail",
+];
+const Thumbnail = React.memo(function Thumbnail({
+  page,
+  t,
+}: {
+  page: Section;
+  t: number;
+}) {
+  return (
+    <div className="miniPage" aria-hidden="true">
+      <Paper section={page} t={t}>
+        {page.items
+          .filter((a) => !a.hidden)
+          .map((a) => (
+            <div key={a.id} style={position(a, false)}>
+              <Face i={a} />
+            </div>
+          ))}
+      </Paper>
+    </div>
+  );
+});
+function nameOf(a: Item, j: number) {
+  return (
+    a.text ||
+    (a.src?.startsWith("/a") ? artNames[parseInt(a.src.slice(2))] : null) ||
+    "Photo " + (j + 1)
+  );
+}
 export default function Editor({
   doc: d,
   start,
@@ -71,7 +142,7 @@ export default function Editor({
 }: {
   doc: Doc;
   start: (n: number) => void;
-  preview: () => void;
+  preview: (page: number, desktop: boolean) => void;
   publish: () => void;
   cloud: () => void;
 }) {
@@ -81,6 +152,7 @@ export default function Editor({
     [tab, show] = useState("Elements"),
     [wide, device] = useState(false),
     [zoom, scale] = useState(1),
+    [room, fit] = useState({ w: 390, h: 620 }),
     [saved, status] = useState("Saving…"),
     [inline, type] = useState(""),
     [live, play] = useState(false),
@@ -90,6 +162,13 @@ export default function Editor({
   const stage = useRef<HTMLDivElement>(null),
     scroll = useRef<HTMLDivElement>(null),
     move = useRef<Moveable>(null);
+  const pending = useRef<Doc | null>(null);
+  const saveTimer = useRef<number | undefined>(undefined);
+  const base = Math.min(
+    wide ? 540 : 390,
+    room.w,
+    Math.max(220, (room.h * 390) / 620),
+  );
   const n = Math.min(idx, d.sections.length - 1),
     s = d.sections[n],
     items = s.items,
@@ -139,6 +218,8 @@ export default function Editor({
     );
   }
   function goto(index: number) {
+    play(false);
+    type("");
     jump(index);
     select([]);
     expand(false);
@@ -225,34 +306,74 @@ export default function Editor({
     });
     list(next);
   }
+  // Batch edits, including rapid typing, but don't leave a pending write on navigation.
+  function flush() {
+    window.clearTimeout(saveTimer.current);
+    const next = pending.current;
+    if (!next) return;
+    pending.current = null;
+    persist(next)
+      .then(() => {
+        if (useBook.getState().doc === next) status("Saved locally");
+      })
+      .catch(() => {
+        if (useBook.getState().doc === next) {
+          pending.current = next;
+          status("Save failed");
+        }
+      });
+  }
   useEffect(() => {
     status("Saving…");
-    let active = true;
-    persist(d)
-      .then(() => active && status("Saved locally"))
-      .catch(() => active && status("Save failed"));
-    return () => {
-      active = false;
-    };
+    pending.current = d;
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(flush, 220);
   }, [d]);
+  useEffect(() => {
+    function hide() {
+      if (document.hidden) flush();
+    }
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      flush();
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, []);
   useLayoutEffect(() => {
-    const observer = new ResizeObserver(() =>
-      measure(stage.current!.clientWidth),
-    );
+    const observer = new ResizeObserver((entries) => {
+      for (const { target, contentRect: r } of entries) {
+        if (target === stage.current) measure(r.width);
+        else fit({ w: r.width, h: r.height });
+      }
+    });
+    observer.observe(scroll.current!);
     observer.observe(stage.current!);
     return () => observer.disconnect();
   }, []);
+  // Layer content changes do not alter the fixed-size Moveable selection.
+  const selectionBounds = selected
+    .map((a) => {
+      const { x, y, w, h, r } = geometry(a, wide);
+      return [a.id, a.locked, a.hidden, x, y, w, h, r].join(":");
+    })
+    .join("|");
   useLayoutEffect(() => {
-    target(
-      Array.from(
-        stage.current!.querySelectorAll<HTMLElement>(".editable"),
-      ).filter((a) => ids.includes(a.dataset.id!)),
+    const next = Array.from(
+      stage.current!.querySelectorAll<HTMLElement>(".editable"),
+    ).filter((a) => ids.includes(a.dataset.id!));
+    target((prev) =>
+      prev.length === next.length && prev.every((a, j) => a === next[j])
+        ? prev
+        : next,
     );
     move.current?.updateRect();
-  }, [ids, d, wide, width, n, inline, live]);
+  }, [ids, selectionBounds, wide, width, n, inline, live]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
+        document.querySelector(".overlay") ||
         (e.target as Element)?.closest(
           "input,textarea,select,[contenteditable]",
         )
@@ -341,8 +462,19 @@ export default function Editor({
       alert(String(e));
     }
   }
+  function editLayer(a: Item) {
+    select([a.id]);
+    play(false);
+  }
   const style = (
     <>
+      <div className="sectionHeading">
+        <span>
+          {s.secret ? <Mail /> : <BookOpen />} Page {n + 1} of{" "}
+          {d.sections.length}
+        </span>
+        <strong>{s.label || "Your page"}</strong>
+      </div>
       <h4>
         Section background{" "}
         <input
@@ -351,10 +483,47 @@ export default function Editor({
           onChange={(e) => section({ bg: e.target.value })}
         />
       </h4>
+      <label className="secretCheck">
+        <input
+          type="checkbox"
+          checked={!!s.secret}
+          onChange={(e) => section({ secret: e.target.checked })}
+        />{" "}
+        Seal as a secret note
+      </label>
+      {s.secret && (
+        <small>
+          Opens on tap in Preview. For privacy, use a passcode when publishing.
+        </small>
+      )}
       {!i ? (
-        <p>Select a layer to customize it. Shift-click to select several.</p>
+        <>
+          <h4>Personalize this page</h4>
+          <p className="hint">Pick a layer here or tap it on the page.</p>
+          {items.map((a, j) => (
+            <button
+              key={a.id}
+              className="pickLayer"
+              onClick={() => editLayer(a)}
+            >
+              {a.src ? <img alt="" src={a.src} /> : <Type />}
+              <span>{nameOf(a, j)}</span>
+              {a.locked ? <Lock /> : a.hidden ? <EyeOff /> : <PenIcon />}
+            </button>
+          ))}
+        </>
       ) : (
         <>
+          <button
+            className="doneLayer"
+            onClick={() => {
+              select([]);
+              expand(false);
+            }}
+          >
+            <Check />
+            Done editing layer
+          </button>
           <div className="tools">
             <button onClick={duplicate}>
               <Copy />
@@ -364,10 +533,16 @@ export default function Editor({
               <Trash2 />
               Delete
             </button>
-            <button onClick={() => patch({ locked: !i.locked }, true)}>
+            <button
+              title={i.locked ? "Unlock" : "Lock"}
+              onClick={() => patch({ locked: !i.locked }, true)}
+            >
               {i.locked ? <Unlock /> : <Lock />}
             </button>
-            <button onClick={() => patch({ hidden: !i.hidden }, true)}>
+            <button
+              title={i.hidden ? "Show" : "Hide"}
+              onClick={() => patch({ hidden: !i.hidden }, true)}
+            >
               {i.hidden ? <Eye /> : <EyeOff />}
             </button>
           </div>
@@ -484,7 +659,16 @@ export default function Editor({
                 {numeric(
                   "Duration (s)",
                   i.duration ??
-                    (["Float", "Bounce", "Sway"].includes(i.anim) ? 3 : 0.85),
+                    ([
+                      "Float",
+                      "Bounce",
+                      "Sway",
+                      "Glide",
+                      "Pulse",
+                      "Pendulum",
+                    ].includes(i.anim)
+                      ? 3
+                      : 0.85),
                   (duration) => patch({ duration }),
                   0.1,
                   30,
@@ -511,7 +695,15 @@ export default function Editor({
                 <input
                   type="checkbox"
                   checked={
-                    i.repeat ?? ["Float", "Bounce", "Sway"].includes(i.anim)
+                    i.repeat ??
+                    [
+                      "Float",
+                      "Bounce",
+                      "Sway",
+                      "Glide",
+                      "Pulse",
+                      "Pendulum",
+                    ].includes(i.anim)
                   }
                   onChange={(e) => patch({ repeat: e.target.checked })}
                 />{" "}
@@ -547,6 +739,7 @@ export default function Editor({
               )}
               {i.action === "Memory" && (
                 <textarea
+                  aria-label="Hidden memory"
                   value={i.target || ""}
                   onChange={(e) => patch({ target: e.target.value })}
                 />
@@ -560,8 +753,12 @@ export default function Editor({
   return (
     <div className="editor">
       <div className="top tools">
-        <a href="#projects" title="Back to projects">
+        <a href="#projects" title="Back to projects" onClick={flush}>
           <ArrowLeft />
+          <span>
+            Dearly
+            <Heart fill="currentColor" />
+          </span>
         </a>
         <input
           aria-label="Project name"
@@ -574,11 +771,20 @@ export default function Editor({
         <button title="Redo" disabled={!future.length} onClick={redo}>
           <Redo2 />
         </button>
-        <small>{saved}</small>
+        <small role="status">
+          {saved === "Saved locally" && <Check />}
+          {saved}
+        </small>
         <button title="Save to cloud" onClick={cloud}>
           <Cloud />
         </button>
-        <button className="secondary" onClick={preview}>
+        <button
+          className="secondary"
+          onClick={() => {
+            play(false);
+            preview(n, wide);
+          }}
+        >
           <Play />
           Preview
         </button>
@@ -588,20 +794,40 @@ export default function Editor({
       </div>
       <aside className={sheet ? "panel expanded" : "panel"}>
         <div className="tabs">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              className={t === tab ? "active" : ""}
-              onClick={() => {
-                show(t);
-                expand(true);
-              }}
-            >
-              {t}
-            </button>
-          ))}
+          {tabs.map((t, k) => {
+            const Icon = tabIcons[k];
+            return (
+              <button
+                key={t}
+                aria-label={t}
+                data-compact={
+                  [
+                    "Add",
+                    "Layers",
+                    "Pages",
+                    "Photos",
+                    "Music",
+                    "Design",
+                    "Style",
+                  ][k]
+                }
+                className={t === tab ? "active" : ""}
+                onClick={() => {
+                  show(t);
+                  expand(true);
+                }}
+              >
+                <Icon />
+                {t}
+              </button>
+            );
+          })}
         </div>
-        <button className="hidePanel" onClick={() => expand(false)}>
+        <button
+          className="hidePanel"
+          aria-label="Close tools"
+          onClick={() => expand(false)}
+        >
           <X />
         </button>
         {tab === "Style" && style}
@@ -615,9 +841,16 @@ export default function Editor({
             </button>
             <h4>Stickers & photos</h4>
             <div className="art">
-              {[4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 2, 3].map((k) => (
-                <button key={k} onClick={() => add(pic(k, 110, 210, 170))}>
-                  <img alt={"Add artwork " + k} src={art(k)} />
+              {[
+                4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 0, 1, 2,
+                3,
+              ].map((k) => (
+                <button
+                  key={k}
+                  title={artNames[k]}
+                  onClick={() => add(pic(k, 110, 210, 170))}
+                >
+                  <img alt={"Add " + artNames[k]} src={art(k)} />
                 </button>
               ))}
             </div>
@@ -632,8 +865,20 @@ export default function Editor({
         )}
         {tab === "Templates" &&
           catalog.map((a, j) => (
-            <button className="secondary" key={j} onClick={() => start(j)}>
-              New · {a[0]}
+            <button
+              className="pickLayer"
+              key={j}
+              onClick={() => {
+                flush();
+                start(j);
+              }}
+            >
+              <img
+                src={art([7, 1, 8, 2, 11, 9, 13, 14, 15, 16, 17, 18][j])}
+                alt=""
+              />
+              <span>{a[0]}</span>
+              <Plus />
             </button>
           ))}
         {tab === "Layers" &&
@@ -651,7 +896,7 @@ export default function Editor({
                   }
                 >
                   {a.hidden ? "◌ " : a.locked ? "🔒 " : ""}
-                  {a.text || "Image " + (j + 1)}
+                  {nameOf(a, j)}
                 </button>
                 <button
                   disabled={j === items.length - 1}
@@ -675,7 +920,13 @@ export default function Editor({
                 key={a.id}
                 className={"tools layer " + (j === n ? "active" : "")}
               >
-                <button onClick={() => goto(j)}>Section {j + 1}</button>
+                <button className="pickPage" onClick={() => goto(j)}>
+                  <Thumbnail page={a} t={d.template} />
+                  <span>
+                    <b>Section {j + 1}</b>
+                    <small>{a.secret ? "♡ Sealed" : a.label || "Custom"}</small>
+                  </span>
+                </button>
                 {[-1, 1].map((v) => (
                   <button
                     key={v}
@@ -723,6 +974,27 @@ export default function Editor({
             >
               + Add section
             </button>
+            <div className="storyTools">
+              <h4>Add a story page</h4>
+              {["Keepsakes", "Secret note", "Finale"].map((label, k) => (
+                <button
+                  key={label}
+                  className="secondary"
+                  onClick={() => {
+                    const page = createDoc(d.template).sections[[2, 3, 5][k]];
+                    if (k === 2) page.items.at(-1)!.target = d.sections[0].id;
+                    const sections = d.sections.slice();
+                    sections.splice(n + 1, 0, page);
+                    update({ sections });
+                    goto(n + 1);
+                  }}
+                >
+                  <Plus />
+                  {label}
+                </button>
+              ))}
+              <small>Inserts after page {n + 1}.</small>
+            </div>
           </>
         )}
         {(tab === "Uploads" || tab === "Music") && (
@@ -759,8 +1031,7 @@ export default function Editor({
           ref={stage}
           className="stage"
           style={{
-            width: (wide ? 540 : 390) * zoom,
-            maxWidth: zoom <= 1 ? "95%" : "none",
+            width: base * zoom,
           }}
         >
           <Paper section={s} t={d.template}>
@@ -801,7 +1072,19 @@ export default function Editor({
                     />
                   ) : (
                     <Face
-                      key={live ? JSON.stringify(a) : "edit"}
+                      key={
+                        live
+                          ? a.anim +
+                            "-" +
+                            a.delay +
+                            "-" +
+                            a.duration +
+                            "-" +
+                            a.direction +
+                            "-" +
+                            a.repeat
+                          : "edit"
+                      }
                       live={live}
                       i={a}
                     />
@@ -880,26 +1163,48 @@ export default function Editor({
         <button onClick={() => device(!wide)} title="Switch device">
           {wide ? <Monitor /> : <Smartphone />}
         </button>
-        <button disabled={!n} onClick={() => goto(n - 1)}>
+        <button title="Previous page" disabled={!n} onClick={() => goto(n - 1)}>
           <ChevronUp />
         </button>
-        {n + 1}/{d.sections.length}
+        <button
+          title="View sections"
+          className="pageCount"
+          onClick={() => {
+            show("Sections");
+            expand(true);
+          }}
+        >
+          {s.secret && <Mail />}
+          {n + 1}/{d.sections.length}
+        </button>
         <button
           disabled={n === d.sections.length - 1}
+          title="Next page"
           onClick={() => goto(n + 1)}
         >
           <ChevronDown />
         </button>
-        <button onClick={() => scale(Math.max(0.4, zoom - 0.1))}>
+        <button
+          title="Zoom out"
+          onClick={() => scale(Math.max(0.4, zoom - 0.1))}
+        >
           <Minus />
         </button>
-        {Math.round(zoom * 100)}%
-        <button onClick={() => scale(Math.min(2, zoom + 0.1))}>
+        <button title="Fit page" onClick={() => scale(1)}>
+          {Math.round(zoom * 100)}%
+        </button>
+        <button title="Zoom in" onClick={() => scale(Math.min(2, zoom + 0.1))}>
           <Plus />
         </button>
-        <button onClick={() => play(!live)}>{live ? "Stop" : <Play />}</button>
+        <button
+          title={live ? "Stop animation" : "Play animation"}
+          onClick={() => play(!live)}
+        >
+          {live ? <Pause /> : <Play />}
+        </button>
         <button
           className="mobileStyle"
+          title="Edit selected layer"
           onClick={() => {
             show("Style");
             expand(true);
@@ -911,4 +1216,3 @@ export default function Editor({
     </div>
   );
 }
-

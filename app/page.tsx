@@ -22,6 +22,7 @@ import {
   CakeSlice,
   LayoutGrid,
   Mail,
+  Sparkles,
   Menu,
   PenLine,
   Copy,
@@ -32,7 +33,7 @@ import { Story } from "./render";
 import { useBook, persist, drafts, erase } from "./store";
 import { Account, useAccount } from "./account";
 const Editor = dynamic(() => import("./editor"), { ssr: false });
-const occasions = ["All", "Birthday", "Anniversary", "Apology"];
+const occasions = ["All", "Birthday", "Anniversary", "Apology", "Love"];
 function Logo() {
   return (
     <a className="logo" href="#">
@@ -146,6 +147,7 @@ function Hero({ preview }: { preview: (n: number) => void }) {
   );
 }
 export default function Home() {
+  const [previewPage, choosePage] = useState(0);
   const reduced = useReducedMotion();
   const [route, go] = useState(""),
     [docs, list] = useState<Doc[]>([]),
@@ -261,7 +263,11 @@ export default function Home() {
             key={doc.id}
             doc={doc}
             start={start}
-            preview={() => view(doc)}
+            preview={(index, desktop) => {
+              choosePage(index);
+              size(desktop);
+              view(doc);
+            }}
             publish={() => open("Publish")}
             cloud={() => open("Save to cloud")}
           />
@@ -314,7 +320,9 @@ export default function Home() {
               ) : (
                 <div className="filters">
                   {occasions.map((o, i) => {
-                    const Icon = [LayoutGrid, CakeSlice, Heart, Mail][i];
+                    const Icon = [LayoutGrid, CakeSlice, Heart, Mail, Sparkles][
+                      i
+                    ];
                     return (
                       <button
                         key={o}
@@ -589,7 +597,11 @@ export default function Home() {
             </button>
           </div>
           <div className={wide ? "full" : "phone"}>
-            <Story doc={preview} wide={wide} />
+            <Story
+              doc={preview}
+              wide={wide}
+              startPage={editing ? previewPage : 0}
+            />
           </div>
         </div>
       )}

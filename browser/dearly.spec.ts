@@ -1,4 +1,24 @@
 import { test, expect } from "@playwright/test";
+test("open the active secret page from the mobile editor and keep edits on exit", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 320, height: 700 });
+  await p.goto("/");
+  await p.getByLabel("Preview Moonlit Academy").click();
+  await p.getByText("Use this template").click();
+  await p.getByTitle("View sections").click();
+  await p.getByText("Section 4", { exact: true }).click();
+  await p.locator(".top .secondary").click();
+  await expect(p.locator(".overlay .sealed")).toBeInViewport();
+  await p.locator(".overlay .sealed").click();
+  await expect(
+    p.locator(".overlay").getByText("Your secret timetable"),
+  ).toBeInViewport();
+  await p.getByText("Back to editor").click();
+  await p.getByLabel("Project name").fill("Our castle");
+  await p.getByTitle("Back to projects").click();
+  await expect(p.getByRole("heading", { name: "Our castle" })).toBeVisible();
+});
 test("landing navigation reveals the walkthrough and its handwritten name", async ({
   page,
 }) => {
@@ -16,7 +36,7 @@ test("reduced motion keeps photos still and navigation immediate", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".cover")).toHaveCount(6);
+  await expect(page.locator(".cover")).toHaveCount(12);
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
   await page.mouse.move(100, 140);
   await expect(page.locator(".s0")).toHaveCSS("transform", "none");
@@ -29,9 +49,9 @@ test("reduced motion keeps photos still and navigation immediate", async ({
 });
 test("gallery, filters and interactive previews", async ({ page: p }) => {
   await p.goto("/");
-  await expect(p.locator(".cover")).toHaveCount(6);
+  await expect(p.locator(".cover")).toHaveCount(12);
   await p.getByText("Birthday", { exact: true }).click();
-  await expect(p.locator(".cover")).toHaveCount(2);
+  await expect(p.locator(".cover")).toHaveCount(5);
   await p.getByText("All", { exact: true }).click();
   for (const [j, label] of [
     "Blow out",
@@ -52,6 +72,24 @@ test("gallery, filters and interactive previews", async ({ page: p }) => {
         .toBeGreaterThan(50);
     await p.getByLabel("Close", { exact: true }).click();
   }
+});
+test("love collection, keepsakes and reversible secret page", async ({
+  page: p,
+}) => {
+  await p.goto("/");
+  await p.getByText("Love", { exact: true }).click();
+  await expect(p.locator(".cover")).toHaveCount(3);
+  await p.locator(".cover").first().click();
+  const frame = p.locator(".overlay");
+  await expect(frame.locator(".scene")).toHaveCount(6);
+  await frame.getByLabel("Keepsake 1", { exact: true }).click();
+  await expect(frame.locator(".memory")).toContainText("jam");
+  await frame.locator(".memory").click();
+  await expect(frame.getByText("Your picnic invitation")).toHaveCount(0);
+  await frame.locator(".sealed").click();
+  await expect(frame.getByText("Your picnic invitation")).toBeVisible();
+  await frame.getByText("Seal again").click();
+  await expect(frame.locator(".sealed")).toBeVisible();
 });
 test("edit, move, undo, redo and restore", async ({ page: p }) => {
   await p.goto("/");
@@ -84,7 +122,7 @@ test("mobile", async ({ page: p }) => {
   for (const width of [320, 390, 768, 1440]) {
     await p.setViewportSize({ width, height: 800 });
     await p.goto("/");
-    await expect(p.locator(".cover")).toHaveCount(6);
+    await expect(p.locator(".cover")).toHaveCount(12);
     expect(
       await p.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(width);
