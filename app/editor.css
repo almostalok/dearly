@@ -1,0 +1,271 @@
+.editor {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr) 275px;
+  grid-template-rows: 64px 1fr 55px;
+  background: #f2ece6;
+  font-size: 14px;
+  --moveable-color: #d03858;
+}
+.editor svg,
+article .row svg {
+  width: 18px;
+  height: 18px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tools button:not(.primary, .secondary) {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  align-items: center;
+}
+.top,
+.bottom {
+  grid-column: 1/-1;
+  padding: 10px 20px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.top small {
+  margin: 0 auto 0 0;
+}
+.top input {
+  font-weight: 600;
+  width: 20%;
+}
+.bottom {
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+}
+.space {
+  overflow: auto;
+  min-height: 0;
+  padding: 30px 10px;
+}
+.stage {
+  margin: auto;
+  position: relative;
+  box-shadow: 0 10px 25px #422d2315;
+  touch-action: none;
+}
+.editable {
+  cursor: move;
+  user-select: none;
+}
+.editable:hover {
+  outline: 1px solid #df495e;
+}
+.fixedItem {
+  pointer-events: none;
+}
+.panel,
+.dialog {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 18px;
+  gap: 14px;
+  overflow: auto;
+  min-height: 0;
+}
+.panel > * {
+  flex-shrink: 0;
+}
+.panel input:not([type="checkbox"]),
+.panel select,
+.panel textarea,
+.dialog input,
+.dialog select,
+.extras select {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.panel input:not([type="checkbox"]),
+.panel textarea,
+.dialog input {
+  width: 100%;
+}
+.panel input[type="color"] {
+  width: 45px;
+  padding: 2px;
+  height: 32px;
+}
+.panel label,
+.dialog label {
+  font-size: 13px;
+}
+.panel textarea {
+  min-height: 80px;
+}
+.panel h4,
+.dialog h4 {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tabs button,
+.layer {
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 13px;
+}
+.active {
+  background: #f8dadc;
+  color: var(--red);
+}
+.layer {
+  gap: 1px;
+}
+.layer button:first-child {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  text-align: left;
+}
+.fields,
+.art {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.art {
+  grid-template-columns: repeat(3, 1fr);
+}
+.art button {
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px;
+}
+.art button:hover {
+  transform: scale(1.1);
+}
+.panel .hidePanel,
+.tabs button:last-child,
+.bottom .mobileStyle.mobileStyle {
+  display: none;
+}
+.dialog {
+  width: min(94vw, 490px);
+  border-radius: 24px;
+  padding: 26px;
+  max-height: 92dvh;
+  overflow-wrap: anywhere;
+}
+.dialog p,
+.panel p {
+  line-height: 1.5;
+}
+.dialog a {
+  color: var(--red);
+  text-decoration: underline;
+}
+.dialog h2 {
+  font-size: 38px;
+}
+.dialog .row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dialog button {
+  flex-shrink: 0;
+}
+.dialog small {
+  line-height: 1.4;
+}
+.dialog svg {
+  flex-shrink: 0;
+}
+@media (max-width: 980px) {
+  .editor {
+    grid-template-columns: 100%;
+    grid-template-rows: 58px minmax(0, 1fr) 50px 50px;
+  }
+  .space {
+    grid-row: 2;
+  }
+  .bottom {
+    grid-row: 3;
+  }
+  .panel {
+    grid-row: 4;
+    padding: 7px 12px;
+    z-index: 10;
+  }
+  .panel:not(.expanded) > :not(.tabs),
+  .rightPanel {
+    display: none;
+  }
+  .panel.expanded {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 55dvh;
+    box-shadow: 0 -10px 40px #0002;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
+  }
+  .expanded .hidePanel {
+    display: block;
+    position: absolute;
+    right: 10px;
+    top: 20px;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .expanded .tabs {
+    margin-right: 30px;
+  }
+  .tabs button:last-child,
+  .bottom .mobileStyle.mobileStyle {
+    display: flex;
+  }
+  .top,
+  .bottom {
+    padding: 5px;
+    gap: 5px;
+  }
+  .top small {
+    display: none;
+  }
+  .top input {
+    flex: 1;
+    min-width: 0;
+  }
+  .top button.primary,
+  .top .secondary {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .top .secondary svg {
+    display: none;
+  }
+  .art {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
