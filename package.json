@@ -1,0 +1,42 @@
+{
+  "name": "dearly",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "vitest run",
+    "predev": "node bundle.mjs",
+    "prebuild": "node bundle.mjs",
+    "pretest": "node bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "@supabase/supabase-js": "^2.120.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.93.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.2",
+    "octokit": "^5.0.7",
+    "prettier": "^3.10.3",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-moveable": "^0.56.0",
+    "react-selecto": "^1.26.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.0"
+  }
+}
